@@ -1,0 +1,32 @@
+[
+  {
+    "customerName": "Test Customer",
+    "company": "Test Company",
+    "phone": "9876543210",
+    "email": "test@example.com",
+    "deliveryCity": "Coimbatore",
+    "deliveryPin": "641001",
+    "preferredDeliveryWindow": "Next 2 weeks",
+    "notes": "",
+    "originDepot": "Coimbatore",
+    "items": [
+      {
+        "containerId": "1",
+        "quantity": 1,
+        "modifications": [
+          "HVAC"
+        ]
+      }
+    ],
+    "id": "NB-MY9SBKPI",
+    "status": "new",
+    "createdAt": "2026-12-30T06:59:34.422Z",
+    "totals": {
+      "subtotal": 145000,
+      "modifications": 95000,
+      "gst": 43200,
+      "transport": 14540,
+      "grandTotal": 297740
+    }
+  }
+]

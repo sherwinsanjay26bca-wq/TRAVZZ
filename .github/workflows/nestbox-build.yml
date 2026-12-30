@@ -1,0 +1,62 @@
+name: Build and package NestBox
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Source-Code/travzz/package-lock.json
+            Source-Code/mobile/package-lock.json
+
+      - name: Build Next.js app
+        working-directory: Source-Code/travzz
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Validate Expo app
+        working-directory: Source-Code/mobile
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:3000
+        run: |
+          npm ci
+          npm run typecheck
+          npx expo export --platform android --output-dir dist
+
+      - name: Package project
+        shell: bash
+        run: |
+          mkdir -p package
+          cp -R Source-Code/travzz package/nextjs
+          cp -R Source-Code/mobile package/mobile
+          rm -rf package/nextjs/node_modules package/nextjs/.next package/nextjs/data
+          rm -rf package/mobile/node_modules package/mobile/.expo package/mobile/dist
+          (cd package && zip -r ../nestbox-project.zip nextjs mobile)
+          unzip -l nestbox-project.zip | head -n 20
+
+      - name: Upload project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: nestbox-project
+          path: nestbox-project.zip
+          if-no-files-found: error
+          retention-days: 30
