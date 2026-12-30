@@ -25,6 +25,15 @@ jobs:
             Source-Code/travzz/package-lock.json
             Source-Code/mobile/package-lock.json
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Build Next.js app
         working-directory: Source-Code/travzz
         run: |
@@ -41,6 +50,24 @@ jobs:
           npm ci
           npm run typecheck
           npx expo export --platform android --output-dir dist
+          npx expo prebuild --platform android --no-install --clean
+
+      - name: Build Android APK
+        working-directory: Source-Code/mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../../../apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../../apk/nestbox-containers-debug.apk
+          ls -lh ../../../apk/nestbox-containers-debug.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nestbox-containers-android-apk
+          path: apk/nestbox-containers-debug.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Package project
         shell: bash
