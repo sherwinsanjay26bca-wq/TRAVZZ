@@ -26,10 +26,16 @@ jobs:
             Source-Code/mobile/package-lock.json
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
+          accept-android-sdk-licenses: true
 
       - name: Build Next.js app
         working-directory: Source-Code/travzz
@@ -53,10 +59,8 @@ jobs:
         working-directory: Source-Code/mobile/android
         run: |
           printf '\nadd_compile_definitions(WORKLETS_STABLE_API_TARGET="0.14.0")\n' >> ../node_modules/expo-modules-core/android/CMakeLists.txt
-          SDKMANAGER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager | head -n 1)
-          test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           chmod +x ./gradlew
           ./gradlew assembleDebug
           mkdir -p ../../../apk
