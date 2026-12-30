@@ -7,6 +7,7 @@ import { formatINR, modifications } from "../../src/lib/pricing";
 import { useQuote } from "../../src/lib/quote-store";
 import { colors } from "../../src/lib/theme";
 import type { ContainerUnit } from "../../src/types/container";
+import { fallbackContainers } from "../../src/data/containers";
 
 export default function ContainerDetail() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -16,6 +17,7 @@ export default function ContainerDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setUnit(fallbackContainers.find((item) => item.slug === slug) ?? null);
     api.getContainer(slug).then(setUnit).catch(async () => {
       const cached = await AsyncStorage.getItem("nestbox-mobile-catalog");
       if (cached) setUnit((JSON.parse(cached) as ContainerUnit[]).find((item) => item.slug === slug) ?? null);

@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.nestbox.containers",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,6 +23,9 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "apiUrl": "http://192.168.0.217:3000"
     },
     "plugins": [
       "expo-router",

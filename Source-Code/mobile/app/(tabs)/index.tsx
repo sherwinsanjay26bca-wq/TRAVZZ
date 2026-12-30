@@ -9,6 +9,7 @@ import { formatINR } from "../../src/lib/pricing";
 import { useQuote } from "../../src/lib/quote-store";
 import { colors } from "../../src/lib/theme";
 import type { Category, Condition, ContainerUnit } from "../../src/types/container";
+import { fallbackContainers } from "../../src/data/containers";
 
 const CACHE_KEY = "nestbox-mobile-catalog";
 
@@ -25,6 +26,7 @@ export default function CatalogScreen() {
   const [condition, setCondition] = useState<Condition | "all">("all");
 
   async function load(refresh = false) {
+    if (units.length === 0) setUnits(fallbackContainers);
     if (refresh) setRefreshing(true); else setLoading(true);
     try {
       const response = await api.getContainers();

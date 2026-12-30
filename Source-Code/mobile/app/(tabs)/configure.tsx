@@ -8,6 +8,7 @@ import { formatINR, modifications } from "../../src/lib/pricing";
 import { useQuote } from "../../src/lib/quote-store";
 import { colors } from "../../src/lib/theme";
 import type { ContainerUnit } from "../../src/types/container";
+import { fallbackContainers } from "../../src/data/containers";
 
 export default function ConfiguratorScreen() {
   const router = useRouter();
@@ -18,6 +19,8 @@ export default function ConfiguratorScreen() {
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
+    setUnits(fallbackContainers);
+    setBaseId(fallbackContainers[0].id);
     api.getContainers().then((items) => { setUnits(items); setBaseId(items[0]?.id ?? ""); }).catch(async () => {
       const cached = await AsyncStorage.getItem("nestbox-mobile-catalog");
       if (cached) { const items = JSON.parse(cached) as ContainerUnit[]; setUnits(items); setBaseId(items[0]?.id ?? ""); }
